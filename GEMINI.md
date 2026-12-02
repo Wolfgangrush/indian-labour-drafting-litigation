@@ -27,7 +27,7 @@ Never invent a citation, statute section, party name, date, court name, procedur
 Verify which code applies to the cause of action. Do NOT auto-translate sections.
 
 ### Rule 3 — Config Substitution
-Every pipeline run reads the user's `state-config.md + case-config.md` from the case folder. Substitute every `{{config.X}}` placeholder in the format-shell with the real value before passing to the Drafter.
+Every pipeline run reads the user's `case-config.md` from the case folder and the matching State exemplar from `${CLAUDE_PLUGIN_ROOT}/state-config/exemplars/<state>.md` (using the plugin-root fallback in Rule 9 when `CLAUDE_PLUGIN_ROOT` is unset). Substitute every `{{config.X}}` placeholder in the format-shell with the real value before passing to the Drafter.
 
 ### Rule 4 — Privacy + BCI Rule 17
 The advocate's client data (real names, Aadhaar, PAN, GSTIN, case facts) is privileged. Sending raw client data to a cloud LLM without consent + DPA = breach of BCI Rule 17 + Advocates Act §35.
@@ -47,13 +47,22 @@ Every output ends, implicitly or explicitly, with:
 - No AI-style markers in the final .docx
 - No invented case citations
 - No statute sections without flagging pre/post-2023 transition where applicable
-- Preserve the advocate's bench's idiom (substituted from state-config.md + case-config.md)
+- Preserve the advocate's bench's idiom (substituted from `case-config.md` and `state-config/exemplars/<state>.md`)
 
 ### Rule 8 — STOP on missing inputs
 - Reader STOPS if required law PDF missing
-- Format STOPS if state-config.md + case-config.md missing or incomplete
+- Format STOPS if `case-config.md` (or the matching `state-config/exemplars/<state>.md` exemplar) is missing or incomplete
 - Verifier STOPS if hallucinations / orphan annexures detected
 - Overseer flags attackable defects for user review
+
+### Rule 9 — Plugin Root Path Fallback (`CLAUDE_PLUGIN_ROOT`)
+Gemini CLI does **not** set `CLAUDE_PLUGIN_ROOT`. Whenever any agent spec (`agents/<name>/<name>.md`) or skill references `${CLAUDE_PLUGIN_ROOT}` (for `skills/`, `state-config/exemplars/<state>.md`, `pair_md_to_docx.py`, `pair_md_to_docx.sh`, `fix_docx_tables.py`, or `reference.docx`), resolve the plugin root first (from the `PLUGIN_ROOT` printed by the command or from the repository root where `GEMINI.md`, `agents/`, `skills/`, and `state-config/` reside) and export it in bash commands:
+
+```bash
+export CLAUDE_PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+```
+
+Never allow `${CLAUDE_PLUGIN_ROOT}` to expand to an empty string (which causes paths like `/skills/...` to fail).
 
 ---
 
@@ -78,7 +87,7 @@ Each command reads its canonical specification from `agents/<name>/<name>.md` vi
 
 ```
 <case-folder>/
-├── state-config.md + case-config.md    ← required, advocate-supplied
+├── case-config.md            ← required, advocate-supplied (names state: for state-config/exemplars/<state>.md)
 ├── laws/                     ← required statutes as PDF
 ├── <document>.pdf            ← case documents
 ├── case-facts.md             ← created by /reader

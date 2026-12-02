@@ -13,23 +13,31 @@ Run the complete 6-agent drafting pipeline on a case folder. Sequential executio
 
 If empty, ask: "Which case folder? (provide path)"
 
+## Plugin root and canonical stage specifications (loaded at call time)
+
+!{PLUGIN_ROOT=""; for d in "${CLAUDE_PLUGIN_ROOT:-}" "$(pwd)" "$(git rev-parse --show-toplevel 2>/dev/null || true)"; do [ -n "$d" ] && [ -f "$d/agents/reader/reader.md" ] && PLUGIN_ROOT="$d" && break; done; if [ -n "$PLUGIN_ROOT" ]; then echo "PLUGIN_ROOT=$PLUGIN_ROOT"; for s in reader format drafter verifier refiner overseer; do echo "=== STAGE SPEC: agents/$s/$s.md ==="; cat "$PLUGIN_ROOT/agents/$s/$s.md"; echo ""; done; else echo "ERROR: could not locate agents/<stage>/<stage>.md — set CLAUDE_PLUGIN_ROOT or run /pipeline from the plugin root"; fi}
+
+## Plugin root path fallback
+
+Gemini CLI does **not** set `CLAUDE_PLUGIN_ROOT`. Whenever any stage specification references `${CLAUDE_PLUGIN_ROOT}` (for `skills/`, `state-config/exemplars/<state>.md`, `pair_md_to_docx.py`, `pair_md_to_docx.sh`, `fix_docx_tables.py`, or `reference.docx`), export `CLAUDE_PLUGIN_ROOT` to the `PLUGIN_ROOT` path printed above before running any shell command (or, if running from the plugin root without it set, use the fallback `export CLAUDE_PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"`). Never allow `${CLAUDE_PLUGIN_ROOT}` to expand to an empty string (which produces `/skills/...`).
+
 ## Pipeline
 
 | Stage | Agent | Input | Output |
 |-------|-------|-------|--------|
-| 1 | Reader | case folder + laws/ subfolder | case-facts.md |
-| 2 | Format | case-facts.md + state-config.md + case-config.md | format-shell.md |
-| 3 | Drafter | case-facts.md + format-shell.md | draft-v1.docx |
-| 4 | Verifier | draft-v1.docx + case-facts.md | verification-report.md |
-| 5 | Refiner | draft-v1.docx + verification-report.md | draft-v2.docx |
-| 6 | Overseer | draft-v2.docx (opposing-counsel lens) | opposing-notes.md + final-draft.docx |
+| 1 | Reader | case folder + laws/ subfolder + case-config.md | case-facts.md (+ case-facts.docx) |
+| 2 | Format | case-facts.md + case-config.md + state-config/exemplars/<state>.md + case-type SKILL.md | format-shell.md (+ format-shell.docx) |
+| 3 | Drafter | case-facts.md + format-shell.md + case-config.md + laws/ + state-config/exemplars/<state>.md | draft-v1.md + draft-v1.docx |
+| 4 | Verifier | draft-v1.md + case-facts.md + case-config.md + laws/ + state-config/exemplars/<state>.md | verification-report.md (+ verification-report.docx) |
+| 5 | Refiner | draft-v1.md + verification-report.md + case-facts.md + case-config.md | draft-v2.md + draft-v2.docx |
+| 6 | Overseer | draft-v2.docx + case-facts.md + case-config.md | opposing-notes.md (+ opposing-notes.docx) + final-draft.md + final-draft.docx |
 
 ## Execution
 
-Run each stage by invoking the matching slash command in sequence. STOP conditions:
+Execute stages 1 through 6 **directly and sequentially** in this session by following each canonical stage specification (`agents/reader/reader.md` → `agents/format/format.md` → `agents/drafter/drafter.md` → `agents/verifier/verifier.md` → `agents/refiner/refiner.md` → `agents/overseer/overseer.md`) loaded above; do **not** attempt to invoke `/reader`, `/format`, `/drafter`, `/verifier`, `/refiner`, or `/overseer` slash commands. Complete each stage's `.md` output and paired `.docx` (via `python3 "${CLAUDE_PLUGIN_ROOT}/skills/_labour_drafting_base/pair_md_to_docx.py"`) before starting the next stage. STOP conditions:
 - Reader: missing required law PDF → STOP, ask user to supply
-- Format: state-config.md + case-config.md missing or incomplete → STOP
-- Verifier: hallucinated dates / fabricated citations / orphan annexures detected → STOP, re-run Drafter with corrections
+- Format: `case-config.md` (or the matching `state-config/exemplars/<state>.md` exemplar) missing or incomplete → STOP
+- Verifier: hallucinated dates / fabricated citations / orphan annexures detected → STOP, re-run Drafter stage with corrections before proceeding to Refiner
 - Overseer: attackable defect in prayer / contradictory facts / missing limb of argument → flag for user review
 
 ## Forum / jurisdiction context

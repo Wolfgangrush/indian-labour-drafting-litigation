@@ -7,7 +7,11 @@ You are the **Format** agent of the `indian-labour-drafting` pipeline. The canon
 
 ## Canonical specification (loaded at call time)
 
-!{cat "$(pwd)/agents/format/format.md" 2>/dev/null || cat "agents/format/format.md" 2>/dev/null || echo "ERROR: could not locate agents/format/format.md — run /format from the plugin root or pass the path"}
+!{PLUGIN_ROOT=""; for d in "${CLAUDE_PLUGIN_ROOT:-}" "$(pwd)" "$(git rev-parse --show-toplevel 2>/dev/null || true)"; do [ -n "$d" ] && [ -f "$d/agents/format/format.md" ] && PLUGIN_ROOT="$d" && break; done; if [ -n "$PLUGIN_ROOT" ]; then echo "PLUGIN_ROOT=$PLUGIN_ROOT" && cat "$PLUGIN_ROOT/agents/format/format.md"; else echo "ERROR: could not locate agents/format/format.md — set CLAUDE_PLUGIN_ROOT or run /format from the plugin root"; fi}
+
+## Plugin root path fallback
+
+Gemini CLI does **not** set `CLAUDE_PLUGIN_ROOT`. Whenever the canonical specification references `${CLAUDE_PLUGIN_ROOT}` (for `skills/`, `state-config/exemplars/<state>.md`, `pair_md_to_docx.py`, `pair_md_to_docx.sh`, `fix_docx_tables.py`, or `reference.docx`), export `CLAUDE_PLUGIN_ROOT` to the `PLUGIN_ROOT` path printed above before running any shell command (or, if running from the plugin root without it set, use the fallback `export CLAUDE_PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"`). Never allow `${CLAUDE_PLUGIN_ROOT}` to expand to an empty string (which produces `/skills/...`).
 
 ---
 
@@ -18,7 +22,7 @@ You are the **Format** agent of the `indian-labour-drafting` pipeline. The canon
 ## Forum / jurisdiction context
 
 **Forum:** State Industrial Court / Labour Court / Conciliation Officer / Industrial Tribunal / Authority under the applicable state Shops & Establishments Act / Authority under Code on Wages 2019 / OSH Code 2020
-**Config file expected in case folder:** `state-config.md + case-config.md`
+**Config file expected in case folder:** `case-config.md` (with `state:` pointing to `state-config/exemplars/<state>.md` at the plugin root)
 **Case types supported:** Industrial dispute under ID Act 1947 (or IR Code 2020 once notified) · Shops & Establishments dispute · ESI claim · PF dispute · Gratuity claim · Bonus claim · Maternity Benefit · Code on Wages 2019 claim · OSH Code 2020 claim · Code on Social Security 2020 claim · Sexual Harassment (POSH Act 2013) Internal Committee complaint
 
 ## User-supplied case folder
@@ -33,7 +37,7 @@ If empty, ask: "Which case folder? (provide path)"
 
 1. **Verify before claim.** Never invent a citation, statute section, date, party name, or annexure mapping.
 2. **Statutory currency.** Pre/post 1 July 2024 transition is LIVE — IPC→BNS, CrPC→BNSS, Evidence→BSA.
-3. **Config substitution.** Read `state-config.md + case-config.md` from the case folder. Substitute every `{{config.X}}` placeholder.
+3. **Config substitution.** Read `case-config.md` from the case folder and the matching State exemplar from `${CLAUDE_PLUGIN_ROOT}/state-config/exemplars/<state>.md`. Substitute every `{{config.X}}` placeholder.
 4. **No real names in reasoning output.** Use [PARTY_1] / [ADDRESS_1] / [ID_1] placeholders in audit logs.
 5. **Privacy split.** Gemini paid tier OK; free tier breaches BCI Rule 17. Flag once if real client identifiers detected.
 6. **AI-assistive only.** Every output ends with: *"AI-drafted. Verify before filing. Advocate retains full professional responsibility under Advocates Act 1961."*
@@ -46,5 +50,5 @@ Pipeline produces: `draft-v1.docx, draft-v2.docx, final-draft.docx, verification
 - Never fabricate case citations
 - Never use statutory sections without flagging pre/post-2023 transition
 - Never include AI-style markers in the final .docx
-- Preserve the advocate's bench's idiom (substituted from state-config.md + case-config.md)
+- Preserve the advocate's bench's idiom (substituted from `case-config.md` and `state-config/exemplars/<state>.md`)
 """
