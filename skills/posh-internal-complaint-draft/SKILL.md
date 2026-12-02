@@ -11,7 +11,7 @@ Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
 
 ## Section 16 confidentiality preamble
 
-This Skill operates under the statutory confidentiality discipline of Section 16 POSH Act 2013. The Drafter does not record or paraphrase identifying details about the Complainant, the Respondent, the witnesses, the Internal Committee members, or the workplace beyond what is strictly necessary to plead the Section 2(a), Section 2(n), Section 2(o), and Section 9 ingredients. Real-value re-substitution is local-only, on the Complainant's machine. The final draft carries a Section 16 confidentiality header on every page. Metadata is stripped from the docx file (author / last-saved-by / company / revision-history).
+This Skill operates under the statutory confidentiality discipline of Section 16 POSH Act 2013. The Drafter does not record or paraphrase identifying details about the Complainant, the Respondent, the witnesses, the Internal Committee members, or the workplace beyond what is strictly necessary to plead the Section 2(a), Section 2(n), Section 2(o), and Section 9 ingredients. **Privacy note:** case documents you load are sent to the AI model you use (Claude or Gemini), which sees real names, numbers, and figures; `[Placeholder]` labels in `case-facts.md` are a drafting aid, NOT a privacy control, so remove or mask identifying details before loading documents if Section 16 confidentiality requires it (you can optionally use the separate `pseudonymisation-gateway` repository by hand beforehand). When rendered with `--posh` (`pair_md_to_docx.py --posh` / `fix_docx_tables.py --posh`), the `.docx` output carries a Section 16 confidentiality header on every page and has core/app metadata stripped (`core.xml`, `app.xml`, `custom.xml`, revision history).
 
 ## Case-type metadata
 
@@ -80,6 +80,6 @@ Section 14 POSH Act 2013 prescribes consequences for a false or malicious compla
 ## Section 16 confidentiality discipline — operational
 
 - The Complaint, the Annexures particularising the incidents, the witness statements, the inquiry record, the inquiry report under Section 13, and the recommendations under Section 13 read with Section 15 are NOT to be disclosed outside the statutory channel.
-- The Refiner's output `final-draft.docx` carries a header on every page: *"CONFIDENTIAL UNDER SECTION 16 OF THE POSH ACT 2013 — NOT FOR DISCLOSURE OUTSIDE THE INTERNAL COMMITTEE PROCEEDINGS"*.
-- Metadata is stripped from the `.docx` file (author, last-saved-by, company name, revision history).
+- The Refiner's output `draft-v2.docx` (rendered with `--posh` via `pair_md_to_docx.py --posh` / `fix_docx_tables.py --posh`) carries a header on every page: *"CONFIDENTIAL UNDER SECTION 16 OF THE POSH ACT 2013 — NOT FOR DISCLOSURE OUTSIDE THE INTERNAL COMMITTEE PROCEEDINGS"*.
+- Metadata is stripped from the `.docx` file by `--posh` (core properties, `app.xml`, `custom.xml`, and revision history).
 - Physical copies served on the Respondent or the Respondent's counsel follow the Internal Committee's Section 16 protocol — typically under acknowledgement, paper copy only, not electronic.

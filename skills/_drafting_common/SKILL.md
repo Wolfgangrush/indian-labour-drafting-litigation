@@ -1,20 +1,19 @@
 ---
 name: _drafting_common
-description: Shared reference for all 10 labour / industrial-disputes / employment-rights / social-security / workplace-protection drafting skills. Holds the anti-pollution rules, the labour privacy firewall protocol (workman names + establishment names + complainant names in POSH matters + employee identifiers + EPF / ESI / UAN identifiers + salary figures substituted with placeholders before downstream AI processing; real-value re-substitution local-only in the Refiner step), the AI-style-marker blacklist, citation discipline, statutory currency rules (CrPC / IEA transition; four Labour Codes State-notification status), the workman-vs-non-workman classification rule under Sections 2(s) and 2(oo) ID Act, the Section 25F / 25G / 25N retrenchment-compliance rule, the Section 33 ID Act protected-workman rule, the POSH Act 2013 Section 16 confidentiality discipline, the Section 4 PG Act gratuity-eligibility rule, the Section 7-O EPF pre-deposit rule, the Section 77 / Section 80 ESI Act time-bar and notice rule, the Section 20(2) Minimum Wages claim limitation rule, the IESO Act 1946 Schedule rule, the State Shops and Establishments applicability rule, and the Limitation Act 1963 Article map for labour disputes. NOT invoked directly — referenced from every case-type skill in this plugin.
+description: Shared reference for all 10 labour / industrial-disputes / employment-rights / social-security / workplace-protection drafting skills. Holds the anti-pollution rules, the [Placeholder] drafting-aid protocol (NOT a privacy control — loaded case documents and case-facts.md are sent to the AI model you use, which sees real names, numbers, and figures unless pre-masked by the user), the AI-style-marker blacklist, citation discipline, statutory currency rules (CrPC / IEA transition; four Labour Codes State-notification status), the workman-vs-non-workman classification rule under Sections 2(s) and 2(oo) ID Act, the Section 25F / 25G / 25N retrenchment-compliance rule, the Section 33 ID Act protected-workman rule, the POSH Act 2013 Section 16 confidentiality discipline, the Section 4 PG Act gratuity-eligibility rule, the Section 7-O EPF pre-deposit rule, the Section 77 / Section 80 ESI Act time-bar and notice rule, the Section 20(2) Minimum Wages claim limitation rule, the IESO Act 1946 Schedule rule, the State Shops and Establishments applicability rule, and the Limitation Act 1963 Article map for labour disputes. NOT invoked directly — referenced from every case-type skill in this plugin.
 allowed-tools: Read
 ---
 
 # `_drafting_common` — shared labour drafting infrastructure
 
-## Privacy firewall
+## Placeholder structuring & privacy considerations
 
-Labour pleadings routinely contain highly sensitive material — KYC data of workmen, EPF / ESI / UAN identifiers, salary figures, designations, dismissal-order references, charge-sheet references, domestic-inquiry findings, POSH-complainant identifiers, Internal Committee proceedings, witness statements. The plugin's privacy discipline:
+Labour pleadings routinely contain highly sensitive material — KYC data of workmen, EPF / ESI / UAN identifiers, salary figures, designations, dismissal-order references, charge-sheet references, domestic-inquiry findings, POSH-complainant identifiers, Internal Committee proceedings, witness statements.
 
-1. **Reader** substitutes every party name, every workman / employer identifier, every EPF / ESI / UAN identifier, every salary figure, every designation, every charge-sheet / domestic-inquiry / termination-order reference, and (with stricter discipline) every POSH-complainant / respondent / witness / Internal Committee member identifier with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw identifiers or raw salary figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
-5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
+1. **No automatic pseudonymisation:** Case documents you load into `<case-folder>/` are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures.
+2. **Placeholders are a drafting aid, NOT a privacy control:** **Reader** structures party names, workman / employer identifiers, EPF / ESI / UAN identifiers, salary figures, designations, charge-sheet / domestic-inquiry / termination-order references, and POSH identifiers using `[Placeholder]` labels in `case-facts.md`, with the placeholder → real-value mapping stored in the header of `case-facts.md`. Downstream agents (**Format / Drafter / Verifier / Refiner / Overseer**) read `case-facts.md` and `case-config.md`, so the AI model sees any real values present in those files.
+3. **Mask identifiers beforehand if confidentiality requires it:** If client confidentiality or POSH Section 16 requires it, remove or mask client identifiers before loading documents into the case folder; you can optionally use the separate `pseudonymisation-gateway` repository by hand beforehand as a manual step.
+4. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
 
 For POSH-Act-2013 pleadings, the discipline is stricter — Section 16 POSH Act prohibits disclosure of complainant / respondent / witness / Internal Committee proceedings identity to anyone not entitled to receive it under the statutory channel.
 
@@ -95,7 +94,7 @@ Section 16 prohibits publication or disclosure of:
 - Recommendations of the Internal Committee
 - Action taken by the Employer / DO
 
-Disclosure other than for the purpose of giving information about justice secured to the victim is punishable under Section 17. The plugin's POSH skill scaffolding carries this discipline at every layer — Reader's stricter placeholder substitution, Drafter's restraint on incident-detail paraphrasing, Refiner's Section 16 footer / header on every page, metadata stripping on the final `.docx`.
+Disclosure other than for the purpose of giving information about justice secured to the victim is punishable under Section 17. The plugin's POSH skill scaffolding carries this discipline at every layer — Reader's `[Placeholder]` labelling (a drafting aid only; mask identifying details beforehand if confidentiality requires it), Drafter's restraint on incident-detail paraphrasing, and Refiner's `--posh` post-processing adding the Section 16 confidentiality header on every page and stripping metadata on `draft-v2.docx`.
 
 ## Section 4 PG Act gratuity-eligibility rule
 
@@ -150,6 +149,9 @@ The Drafter and Verifier check `case-config.md` for the State and load the appli
 - **Gujarat:** Gujarat Shops and Establishments (Regulation of Employment and Conditions of Service) Act 2019 + Rules
 - **West Bengal:** West Bengal Shops and Establishments Act 1963 + Rules
 - **Telangana:** Telangana Shops and Establishments Act 1988 + Rules
+
+*(Shipped exemplar files in `state-config/exemplars/` currently cover the 8 States listed above: Maharashtra, Karnataka, Tamil Nadu, Delhi, Uttar Pradesh, Gujarat, West Bengal, and Telangana. The 8 additional States below are planned for `v0.1.x` and require user-supplied statute/rule details until their exemplar files land:)*
+
 - **Andhra Pradesh:** Andhra Pradesh Shops and Establishments Act 1988 + Rules
 - **Kerala:** Kerala Shops and Commercial Establishments Act 1960 + Rules
 - **Rajasthan:** Rajasthan Shops and Commercial Establishments Act 1958 + Rules
@@ -159,7 +161,7 @@ The Drafter and Verifier check `case-config.md` for the State and load the appli
 - **Haryana:** Punjab Shops and Commercial Establishments Act 1958 (as extended to Haryana) + Rules
 - **Bihar:** Bihar Shops and Establishments Act 1953 + Rules
 
-Each State exemplar in `state-config/exemplars/` contains the corresponding Act name + key Section references + working-hours rules + leave entitlement rules + registration requirements + Labour Welfare Fund applicability + Profession Tax applicability.
+Each shipped State exemplar in `state-config/exemplars/` contains the corresponding Act name + key Section references + working-hours rules + leave entitlement rules + registration requirements + Labour Welfare Fund applicability + Profession Tax applicability.
 
 ## Maharashtra-only: MRTU & PULP Act 1971
 
@@ -234,18 +236,20 @@ When `draft-v1.docx` is written, the Drafter's job is complete. The advocate dec
 Every agent runs the shipped helper script as its final post-`.md`-write step:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_labour_drafting_base/pair_md_to_docx.sh" <output.md>
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/_labour_drafting_base/pair_md_to_docx.py" <output.md>
+# For POSH Section 9 complaints, pass --posh:
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/_labour_drafting_base/pair_md_to_docx.py" --posh <output.md>
 ```
 
-The helper:
+The helper (`pair_md_to_docx.py`, cross-platform Python entrypoint; `pair_md_to_docx.sh` wraps it on Unix):
 1. Resolves the reference.docx in `${CLAUDE_PLUGIN_ROOT}/skills/_labour_drafting_base/reference.docx`
 2. Runs pandoc with `--reference-doc` and `--from=markdown+pipe_tables+raw_tex` to produce the `.docx`
-3. Runs the shipped `fix_docx_tables.py` to force column widths on every table
+3. Runs the shipped `fix_docx_tables.py` to force column widths on every table (and, with `--posh`, adds the Section 16 confidentiality header and strips `.docx` metadata)
 
 For overriding (e.g., a per-case-folder reference.docx), pass the reference.docx as the second argument:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_labour_drafting_base/pair_md_to_docx.sh" \
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/_labour_drafting_base/pair_md_to_docx.py" \
     <output.md> <case-folder>/reference.docx
 ```
 

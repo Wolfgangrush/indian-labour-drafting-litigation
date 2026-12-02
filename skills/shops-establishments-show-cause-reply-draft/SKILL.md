@@ -1,6 +1,6 @@
 ---
 name: shops-establishments-show-cause-reply-draft
-description: Draft a Reply to a Show-Cause Notice issued by the Inspector / Chief Inspector under the applicable State Shops and Establishments Act, on behalf of the Establishment / Occupier / Employer. The State-applicable Act (Maharashtra 2017 / Karnataka 1961 / Tamil Nadu 1947 / Delhi 1954 / Uttar Pradesh 1962 / Gujarat 2019 / West Bengal 1963 / Telangana 1988 / Andhra Pradesh 1988 / Kerala 1960 / Rajasthan 1958 / Madhya Pradesh 1958 / Odisha 1956 / Punjab 1958 / Haryana 1958 / Bihar 1953 — and the corresponding Rules) is supplied by the user via case-config.md, and the Format agent loads the appropriate State exemplar from state-config/exemplars/. Common contraventions: registration failure / non-display of registration certificate / working-hours violation / weekly-holiday violation / leave-with-wages violation / overtime violation / women working hours violation / annual return / employee-register failure. Auto-fires on "draft shops establishments reply", "draft show cause reply labour department", "draft shops establishments show cause", and similar trigger phrases.
+description: Draft a Reply to a Show-Cause Notice issued by the Inspector / Chief Inspector under the applicable State Shops and Establishments Act, on behalf of the Establishment / Occupier / Employer. Exemplars for 8 States are currently shipped under state-config/exemplars/ (Maharashtra 2017 / Karnataka 1961 / Tamil Nadu 1947 / Delhi 1954 / Uttar Pradesh 1962 / Gujarat 2019 / West Bengal 1963 / Telangana 1988 — and the corresponding Rules; 8 additional States planned for v0.1.x), supplied via case-config.md, and the Format agent loads the matching State exemplar from state-config/exemplars/. Common contraventions: registration failure / non-display of registration certificate / working-hours violation / weekly-holiday violation / leave-with-wages violation / overtime violation / women working hours violation / annual return / employee-register failure. Auto-fires on "draft shops establishments reply", "draft show cause reply labour department", "draft shops establishments show cause", and similar trigger phrases.
 allowed-tools: Read, Write, Edit, Bash, Glob
 ---
 
@@ -76,7 +76,7 @@ Under the Maharashtra Shops and Establishments (Regulation of Employment and Con
 
 Under the Karnataka Shops and Commercial Establishments Act 1961, applicability extends to all shops and commercial establishments in notified areas. Registration is under Section 4. Penalty for contraventions is under Section 30. The Karnataka Labour Welfare Fund Act 1965 attaches as a cognate compliance — biannual contributions are payable.
 
-(Tamil Nadu / Delhi / Gujarat / West Bengal / Telangana / Andhra Pradesh / Kerala / Rajasthan / Madhya Pradesh / Odisha / Punjab / Haryana / UP / Bihar overlays specified in the respective state-config exemplar files.)
+(Tamil Nadu / Delhi / Uttar Pradesh / Gujarat / West Bengal / Telangana overlays specified in the respective state-config exemplar files; additional States planned for v0.1.x.)
 
 ## Prosecution / penalty discipline
 

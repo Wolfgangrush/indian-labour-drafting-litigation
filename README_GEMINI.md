@@ -12,7 +12,7 @@
 indian-labour-drafting/
 ├── .claude-plugin/                  ← Claude plugin manifest (unchanged)
 ├── agents/                          ← Canonical 6-agent specs (unchanged · single source of truth)
-├── skills/ (labour case-type templates + state exemplars)                   ← case-type templates (unchanged)
+├── skills/                            ← case-type templates (unchanged)
 ├── .gemini/                         ← NEW
 │   └── commands/
 │       ├── reader.toml · format.toml · drafter.toml
@@ -28,13 +28,15 @@ Each Gemini command reads its canonical spec from `agents/<name>/<name>.md` via 
 
 ## Install — 4 steps
 
-### Step 1 — Install Gemini CLI
+### Step 1 — Install Gemini CLI and `.docx` rendering prerequisites
 
-Requires Node.js 20+ ([download](https://nodejs.org/)).
+Requires Node.js 20+ ([download](https://nodejs.org/)), **Pandoc** (<https://pandoc.org/installing.html>), and **Python 3.9+ with `python-docx`** (for `skills/_labour_drafting_base/pair_md_to_docx.py`, the cross-platform Markdown-to-`.docx` pairing helper):
 
 ```bash
 npm install -g @google/gemini-cli
 gemini --version
+pip install -r requirements.txt
+# or: pip install .
 ```
 
 ### Step 2 — Set your API key
@@ -84,6 +86,8 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 ## Privacy
 
+- Case documents you load into `<case-folder>/` are sent to the AI model you use (Gemini or Claude), and the model sees real names, numbers, and figures.
+- `[Placeholder]` labels in `case-facts.md` are a drafting aid, **NOT** a privacy control (no automatic pseudonymisation runs). If confidentiality requires it, remove or mask client identifiers before loading documents (you can optionally use the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository by hand beforehand as a manual step).
 - ✅ **Gemini paid tier** → templates, study, public-record / consented matters
 - ✅ **Local Ollama** (via parent `ailawfirm-india` CLI) → real client matters under BCI Rule 17
 - ❌ **Gemini free tier** → never for client work
@@ -93,9 +97,9 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 ## Forum support
 
-**Forum:** State Industrial Court / Labour Court / Conciliation Officer / Industrial Tribunal / Authority under the applicable state Shops & Establishments Act / Authority under Code on Wages 2019 / OSH Code 2020
+**Forum:** State Industrial Court / Labour Court / Conciliation Officer / Industrial Tribunal / Authority under the applicable state Shops & Establishments Act
 
-**Case types covered:** Industrial dispute under ID Act 1947 (or IR Code 2020 once notified) · Shops & Establishments dispute · ESI claim · PF dispute · Gratuity claim · Bonus claim · Maternity Benefit · Code on Wages 2019 claim · OSH Code 2020 claim · Code on Social Security 2020 claim · Sexual Harassment (POSH Act 2013) Internal Committee complaint
+**Case types covered (10 skills in `skills/`):** `id-act-section-10-reference-draft` (Section 10 ID Act 1947 reference) · `id-act-section-2a-application-draft` (Section 2A(2) ID Act 1947 direct workman application) · `labour-court-claim-statement-draft` (Labour Court / Industrial Tribunal Statement of Claim) · `posh-internal-complaint-draft` (POSH Act 2013 Section 9 Internal Committee complaint) · `shops-establishments-show-cause-reply-draft` (State Shops and Establishments Act show-cause reply) · `gratuity-claim-controlling-authority-draft` (Payment of Gratuity Act 1972 Controlling Authority claim) · `epf-determination-challenge-draft` (EPF Act 1952 Section 7A determination appeal) · `esic-section-75-application-draft` (ESI Act 1948 Section 75 EI Court application) · `minimum-wages-claim-draft` (Minimum Wages Act 1948 Section 20 claim) · `industrial-employment-standing-orders-certification-draft` (Industrial Employment (Standing Orders) Act 1946 certification draft)
 
 ---
 

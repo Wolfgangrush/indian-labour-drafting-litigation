@@ -22,7 +22,7 @@ This plugin contains the following categories of content, and **only** the follo
 
 (e) **Generic placeholders** — every variable in every template is a placeholder (`[Workman]`, `[Establishment]`, `[Employer]`, `[Designation]`, `[Date-of-Joining]`, `[Date-of-Termination]`, `[Last-Drawn-Wages]`, `[EPF-Member-ID]`, `[ESI-Insurance-Number]`, `[UAN]`, `[Standing-Orders-Reference]`, `[Charge-Sheet-Reference]`, `[Domestic-Inquiry-Reference]`, `[Termination-Order-Reference]`, `[Internal-Committee-Reference]`, `[Complainant]`, `[Respondent]`). No placeholder is filled with any specific workman, establishment, complainant, employer, salary, designation, or any other identifying information.
 
-(f) **Anti-hallucination and privacy-firewall workflow** — six agents (Reader, Format, Drafter, Verifier, Refiner, Overseer) that operate on a case folder supplied by the user. The plugin itself contains no case folder. The Reader substitutes every workman name, every establishment name, every complainant identifier in any POSH matter, every EPF / ESI / UAN number, and every salary figure with placeholders before downstream AI processing.
+(f) **Anti-hallucination and placeholder-structuring workflow** — six agents (Reader, Format, Drafter, Verifier, Refiner, Overseer) that operate on a case folder supplied by the user. The plugin itself contains no case folder. The Reader extracts facts and structures party names, identifiers, and salary figures with `[Placeholder]` labels in `case-facts.md` as a drafting aid (NOT a privacy control — case documents you load and `case-facts.md` are sent to the AI model you use, which sees real names, numbers, and figures; mask client identifiers manually beforehand, optionally using the separate `pseudonymisation-gateway` repository by hand, if confidentiality requires it).
 
 ---
 
@@ -42,7 +42,7 @@ This plugin does **not** contain any of the following, and has never contained a
 
 (f) **No client list, no panel-counsel list of any employer or trade union, no chamber list, no associate list, no opposing-counsel list, no Presiding Officer-specific intelligence.**
 
-(g) **No tracking, no telemetry, no analytics, no opt-in error reporting, no login, no account, no cloud sync.** The plugin runs entirely on the user's machine. The author receives no information about who installs the plugin, who uses it, on what cases, with what wages, with what outcomes.
+(g) **No tracking, no telemetry, no analytics, no opt-in error reporting, no login, no account, no cloud sync operated by the author.** The plugin invokes no publisher-hosted server (note that loaded case documents are sent to the AI model you configure, such as Claude or Gemini). The author receives no information about who installs the plugin, who uses it, on what cases, with what wages, with what outcomes.
 
 ---
 
